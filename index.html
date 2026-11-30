@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي سكراتش الفضائي — الصف الخامس</title>
+  <style>
+    :root {
+      --bg-deep: #0b1026;
+      --bg-mid: #171f45;
+      --card-bg: rgba(20, 28, 62, 0.88);
+      --card-border: rgba(130, 160, 255, 0.25);
+      --text-main: #f4f7ff;
+      --text-muted: #b8c5eb;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+
+      /* Scratch 3.0 Official Colors */
+      --sc-events: #FFBF00;
+      --sc-events-b: #CC9900;
+      --sc-control: #FFAB19;
+      --sc-control-b: #CF8B17;
+      --sc-motion: #4C97FF;
+      --sc-motion-b: #3373CC;
+      --sc-looks: #9966FF;
+      --sc-looks-b: #774DCB;
+
+      --block-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #232d6b 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Animated subtle starfield */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.45;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.9); }
+      50% { opacity: 0.85; transform: scale(1.25); }
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover {
+      filter: brightness(1.08);
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= SETUP SCREEN ================= */
+    #setupScreen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: clamp(16px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .setup-container {
+      width: min(1140px, 100%);
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: clamp(20px, 3vw, 36px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: clamp(14px, 1.5vw, 17px);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4.2vw, 48px);
+      line-height: 1.2;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: clamp(16px, 1.8vw, 21px);
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .role-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .role-icon {
+      font-size: clamp(32px, 4vw, 44px);
+      line-height: 1;
+      flex: none;
+    }
+    .role-card h3 {
+      margin: 0 0 4px;
+      font-size: clamp(18px, 2vw, 23px);
+      color: var(--accent-gold);
+    }
+    .role-card p {
+      margin: 0;
+      font-size: clamp(14px, 1.5vw, 17px);
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .setup-section {
+      background: rgba(9, 14, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .setup-row-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .setup-row-head h2 {
+      margin: 0;
+      font-size: clamp(18px, 2vw, 24px);
+    }
+    .count-pills {
+      display: flex;
+      gap: 8px;
+    }
+    .count-pill {
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 2px solid transparent;
+    }
+    .count-pill.active {
+      background: var(--accent-cyan);
+      color: #081229;
+      border-color: #bae6fd;
+    }
+
+    .groups-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .group-input-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 2px solid var(--gcolor, #38bdf8);
+    }
+    .group-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gcolor, #38bdf8);
+      flex: none;
+    }
+    .group-input-card input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .switch-label input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 900;
+      padding: 16px 38px;
+      border-radius: 20px;
+      box-shadow: 0 8px 0 #9a3412, 0 14px 28px rgba(234, 88, 12, 0.35);
+    }
+    .secondary-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: clamp(18px, 2vw, 22px);
+      font-weight: 800;
+      padding: 14px 28px;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #1e40af;
+    }
+
+    /* ================= MAIN CHALLENGE SCREEN ================= */
+    #challengeScreen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px 14px;
+      gap: 12px;
+    }
+
+    /* TOP HUD */
+    .top-hud {
+      background: rgba(15, 21, 50, 0.92);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: clamp(14px, 1.4vw, 17px);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hud-btn.warn {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .hud-btn.gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border-color: #fde68a;
+    }
+    .hud-btn.green {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+    }
+
+    /* Station Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: clamp(14px, 1.4vw, 17px);
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #fff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+    .step-pill.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    /* Dual Timers */
+    .timers-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .timer-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 82px;
+    }
+    .timer-chip span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .timer-chip strong {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+    .timer-chip.station strong {
+      color: var(--accent-gold);
+    }
+    .timer-chip.urgent strong {
+      color: #f87171;
+      animation: pulseUrgent 0.8s ease-in-out infinite;
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* MAIN GRID */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    /* RIGHT COLUMN: MISSION + SCRATCH BLOCKS */
+    .station-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .station-title-wrap h2 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 2.6vw, 32px);
+      color: #fff;
+    }
+    .target-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+    .target-badge.stage-mode {
+      background: rgba(168, 85, 247, 0.24);
+      border-color: #c084fc;
+      color: #f3e8ff;
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(192, 132, 252, 0.2); }
+      50% { box-shadow: 0 0 18px rgba(192, 132, 252, 0.55); }
+    }
+
+    .steps-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .steps-list li {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: clamp(16px, 1.75vw, 21px);
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      color: #081229;
+      font-weight: 900;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      margin-top: 2px;
+    }
+
+    /* 3-Mode Reveal Bar */
+    .reveal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .reveal-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .reveal-tab {
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-muted);
+      border: 2px solid transparent;
+    }
+    .reveal-tab.active {
+      background: var(--accent-gold);
+      color: #1f1400;
+      border-color: #fef08a;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .zoom-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .zoom-btn.active {
+      background: var(--accent-cyan);
+      color: #081229;
+    }
+
+    /* Scratch Workspace Surface */
+    .blocks-stage {
+      flex: 1;
+      background: #f3f6fc;
+      color: #1e293b;
+      border-radius: 20px;
+      padding: 18px;
+      border: 3px solid #cbd5e1;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 280px;
+      overflow: auto;
+    }
+
+    .mission-only-placeholder {
+      margin: auto;
+      text-align: center;
+      max-width: 520px;
+      padding: 16px;
+    }
+    .mission-only-placeholder .big-icon {
+      font-size: 62px;
+      margin-bottom: 8px;
+    }
+    .mission-only-placeholder h3 {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 2.3vw, 28px);
+      color: #0f172a;
+    }
+    .mission-only-placeholder p {
+      margin: 0 0 14px;
+      font-size: clamp(16px, 1.7vw, 20px);
+      color: #334155;
+      line-height: 1.6;
+    }
+    .quick-reveal-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* AUTHENTIC RTL SCRATCH 3.0 BLOCKS */
+    .blocks-canvas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: flex-start;
+      transform-origin: top right;
+      font-size: calc(17px * var(--block-scale));
+    }
+    .blocks-canvas.grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .blocks-canvas.side-by-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .stack-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .stack-tag {
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #94a3b8;
+    }
+    .stack-tag.primary {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #60a5fa;
+    }
+    .stack-tag.dup {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .sb-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      direction: rtl;
+      user-select: none;
+    }
+
+    .sb-block {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.38em;
+      padding: 0.45em 0.75em;
+      min-height: 2.35em;
+      border-radius: 0.45em;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1em;
+      line-height: 1.3;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 rgba(0, 0, 0, 0.16);
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+
+    /* Category colors */
+    .sb-events { background: var(--sc-events); border-color: var(--sc-events-b); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.22); }
+    .sb-control { background: var(--sc-control); border-color: var(--sc-control-b); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.22); }
+    .sb-motion { background: var(--sc-motion); border-color: var(--sc-motion-b); color: #fff; }
+    .sb-looks { background: var(--sc-looks); border-color: var(--sc-looks-b); color: #fff; }
+
+    /* Hat block top curve on RIGHT side for RTL */
+    .sb-hat {
+      border-top-right-radius: 1.4em;
+      border-top-left-radius: 0.45em;
+      padding-top: 0.65em;
+      padding-right: 0.9em;
+      margin-bottom: -2px;
+      z-index: 3;
+    }
+    .sb-hat::before {
+      content: "";
+      position: absolute;
+      top: -0.42em;
+      right: 0.6em;
+      width: 4.5em;
+      height: 0.55em;
+      background: inherit;
+      border: inherit;
+      border-bottom: none;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+
+    /* Stack notch hint */
+    .sb-block:not(.sb-hat) {
+      margin-top: -1px;
+    }
+    .sb-notch {
+      position: relative;
+    }
+    .sb-notch::after {
+      content: "";
+      position: absolute;
+      bottom: -0.24em;
+      right: 0.9em;
+      width: 1.15em;
+      height: 0.25em;
+      background: inherit;
+      border-left: 1.5px solid rgba(0,0,0,0.18);
+      border-right: 1.5px solid rgba(0,0,0,0.18);
+      border-bottom: 1.5px solid rgba(0,0,0,0.22);
+      border-radius: 0 0 0.25em 0.25em;
+      z-index: 4;
+    }
+    .sb-last::after {
+      display: none;
+    }
+
+    /* RTL C-Block (spine on the RIGHT!) */
+    .sb-c-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: -1px;
+      width: fit-content;
+    }
+    .sb-c-head {
+      border-bottom-left-radius: 0.45em;
+      border-bottom-right-radius: 0;
+      min-width: 9.5em;
+      z-index: 2;
+    }
+    .sb-c-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-right: 1.05em;
+      border-right: 1.05em solid var(--sc-control);
+      box-shadow: inset -2px 0 0 var(--sc-control-b);
+      padding-top: 2px;
+      padding-bottom: 2px;
+      background: transparent;
+    }
+    .sb-c-foot {
+      width: 8.5em;
+      min-height: 1.65em;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0.55em;
+      justify-content: flex-end;
+      padding-left: 0.7em;
+      font-size: 0.9em;
+    }
+
+    /* Scratch input ovals & dropdowns */
+    .sb-input {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 999px;
+      padding: 0.1em 0.55em;
+      min-width: 1.8em;
+      font-weight: 800;
+      font-size: 0.92em;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+      direction: ltr;
+    }
+    .sb-text-input {
+      direction: rtl;
+      padding: 0.1em 0.65em;
+    }
+    .sb-drop {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 0.4em;
+      padding: 0.1em 0.45em;
+      font-size: 0.92em;
+      font-weight: 800;
+    }
+
+    /* Mystery blank for Hint mode */
+    .sb-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fef08a;
+      color: #92400e;
+      border: 2px dashed #d97706;
+      border-radius: 999px;
+      padding: 0.08em 0.65em;
+      min-width: 2.2em;
+      font-weight: 900;
+      animation: hintGlow 1.3s ease-in-out infinite;
+    }
+    @keyframes hintGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 158, 11, 0.2); }
+      50% { transform: scale(1.06); box-shadow: 0 0 10px rgba(245, 158, 11, 0.7); }
+    }
+
+    .correctors-tip {
+      background: #fffbeb;
+      border: 2px solid #fbbf24;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* LEFT COLUMN: MINI SCRATCH STAGE + SCOREBOARD */
+    .stage-box {
+      background: rgba(8, 13, 32, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stage-label {
+      font-weight: 800;
+      font-size: clamp(15px, 1.5vw, 18px);
+      color: #7dd3fc;
+    }
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flag-btn {
+      background: #22c55e;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .stop-btn {
+      background: #ef4444;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 480 / 300;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(125, 211, 252, 0.35);
+      background: #060919;
+    }
+    #scratchStage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sim-keys-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dpad {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .key-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .key-btn.pressed {
+      background: var(--accent-cyan);
+      color: #081229;
+    }
+    .sim-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* SCOREBOARD */
+    .scoreboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scoreboard-head h3 {
+      margin: 0;
+      font-size: clamp(18px, 2vw, 22px);
+    }
+
+    .groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-row {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-right: 6px solid var(--gcolor, #38bdf8);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .group-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: clamp(16px, 1.7vw, 20px);
+    }
+    .rank-badge {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .station-dots {
+      display: flex;
+      gap: 4px;
+    }
+    .s-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s-dot.done {
+      background: var(--accent-green);
+      color: #fff;
+    }
+    .group-score-val {
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 900;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .award-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .aw-btn {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .aw-btn.done-toggle.active {
+      background: var(--accent-green);
+      border-color: #86efac;
+      color: #fff;
+    }
+    .aw-btn.acc { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.4); }
+    .aw-btn.fast { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .aw-btn.coop { background: rgba(168, 85, 247, 0.22); border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff; }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: min(760px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #131a3a;
+      border: 2px solid rgba(125, 211, 252, 0.4);
+      border-radius: 26px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: clamp(22px, 2.8vw, 32px);
+    }
+    .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    /* Reference Cards */
+    .ref-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .ref-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    .ref-card h3 {
+      margin: 0 0 8px;
+      color: var(--accent-gold);
+      font-size: 20px;
+    }
+    .ref-card p, .ref-card ol {
+      margin: 0;
+      color: var(--text-main);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* Rotation Modal */
+    .rotation-box {
+      text-align: center;
+    }
+    .rotation-emoji {
+      font-size: 68px;
+      margin-bottom: 8px;
+    }
+    .rotation-box p {
+      font-size: clamp(18px, 2.2vw, 24px);
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Podium */
+    .podium-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      margin: 22px 0;
+      min-height: 190px;
+    }
+    .podium-col {
+      flex: 1;
+      max-width: 190px;
+      border-radius: 18px 18px 8px 8px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+    .podium-1 { height: 185px; background: linear-gradient(180deg, rgba(251, 191, 36, 0.35), rgba(217, 119, 6, 0.4)); border-color: #fde047; }
+    .podium-2 { height: 145px; background: linear-gradient(180deg, rgba(203, 213, 225, 0.3), rgba(100, 116, 139, 0.35)); border-color: #e2e8f0; }
+    .podium-3 { height: 115px; background: linear-gradient(180deg, rgba(217, 119, 6, 0.3), rgba(146, 64, 14, 0.35)); border-color: #fdba74; }
+    .podium-medal { font-size: 38px; }
+    .podium-name { font-weight: 900; font-size: 18px; margin: 4px 0; }
+    .podium-pts { font-weight: 800; color: #fde68a; font-size: 16px; }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+    .standings-table th, .standings-table td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 17px;
+    }
+
+    /* Confetti layer */
+    #confettiLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      border-radius: 3px;
+      animation: fallDown linear forwards;
+    }
+    @keyframes fallDown {
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-weight: 800;
+      font-size: 17px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 70;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1020px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .roles-grid, .groups-edit-grid {
+        grid-template-columns: 1fr;
+      }
+      .blocks-canvas.grid-2x2, .blocks-canvas.side-by-side {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="starfield" id="starfield"></div>
+<div id="confettiLayer"></div>
+<div id="toast"></div>
+
+<!-- ================= SETUP SCREEN ================= -->
+<section id="setupScreen">
+  <div class="setup-container">
+    <div class="hero-header">
+      <div class="hero-badge">🚀 الصف الخامس الابتدائي • برنامج سكراتش (حتى درس المظاهر 1 و 2)</div>
+      <h1>تحدي مغامرة الفضاء بين المجموعات</h1>
+      <p>تحدٍّ عملي لمدة <strong>10 دقائق</strong> (4 محطات × 2:30 دقيقة) يجمع كل المهارات التي درسناها</p>
+    </div>
+
+    <div class="roles-grid">
+      <div class="role-card">
+        <div class="role-icon">👨‍💻</div>
+        <div>
+          <h3>المبرمج (طالب واحد على الجهاز)</h3>
+          <p>يمسك الفأرة ولوحة المفاتيح، ويسحب الكتل البرمجية ويركّبها في سكراتش بناءً على توجيهات زملائه.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon">👀</div>
+        <div>
+          <h3>المصححون (بقية المجموعة)</h3>
+          <p>يتابعون الشاشة الذكية لنقل البلوكات بدقة، ويراجعون الأرقام والاتجاهات، ويكتشفون أي خطأ فوراً.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-row-head">
+        <h2>🛸 عدد المجموعات وأسماؤها</h2>
+        <div class="count-pills" id="countPills">
+          <button class="count-pill" data-count="3">3 مجموعات</button>
+          <button class="count-pill active" data-count="4">4 مجموعات</button>
+          <button class="count-pill" data-count="5">5 مجموعات</button>
+          <button class="count-pill" data-count="6">6 مجموعات</button>
+        </div>
+      </div>
+      <div class="groups-edit-grid" id="groupsEditGrid"></div>
+    </div>
+
+    <div class="setup-section">
+      <div class="toggle-line">
+        <label class="switch-label">
+          <input type="checkbox" id="rotationToggle" checked />
+          <span>🔄 إظهار تنبيه «بدّلوا الطالب العامل على الجهاز» عند انتهاء كل محطة</span>
+        </label>
+        <span style="color: var(--text-muted); font-size: 15px; font-weight: 700;">يعمل بدون إنترنت • حفظ تلقائي للنقاط</span>
+      </div>
+    </div>
+
+    <div class="setup-actions">
+      <button class="primary-btn" id="startChallengeBtn">🚀 ابدأ التحدي الآن (10:00)</button>
+      <button class="secondary-btn hidden" id="resumeChallengeBtn">▶️ متابعة الجلسة المحفوظة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MAIN CHALLENGE SCREEN ================= -->
+<section id="challengeScreen" class="hidden">
+  <!-- TOP HUD -->
+  <header class="top-hud">
+    <div class="hud-group">
+      <button class="hud-btn" id="backSetupBtn" title="الإعدادات">⚙️ الإعداد</button>
+      <div class="stepper" id="stationStepper"></div>
+    </div>
+
+    <div class="timers-box">
+      <div class="timer-chip" id="totalTimerChip">
+        <span>الوقت الكلي</span>
+        <strong id="totalTimeDisplay">10:00</strong>
+      </div>
+      <div style="width:1px; height:32px; background:rgba(255,255,255,0.18)"></div>
+      <div class="timer-chip station" id="stationTimerChip">
+        <span>وقت المحطة</span>
+        <strong id="stationTimeDisplay">02:30</strong>
+      </div>
+      <button class="hud-btn green" id="playPauseBtn">▶️ تشغيل</button>
+      <button class="hud-btn" id="add30Btn" title="إضافة 30 ثانية للمحطة">+30ث</button>
+      <button class="hud-btn warn" id="nextStationBtn">المحطة التالية ⬅️</button>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn" id="refModalBtn">📖 دليل سريع</button>
+      <button class="hud-btn" id="muteBtn" title="تبديل الصوت">🔊</button>
+      <button class="hud-btn" id="fullscreenBtn" title="ملء الشاشة">⛶</button>
+      <button class="hud-btn gold" id="finishBtn">🏆 التتويج</button>
+    </div>
+  </header>
+
+  <!-- MAIN 2-COLUMN WORKSPACE -->
+  <div class="main-grid">
+    <!-- RIGHT COLUMN: TASK & PROGRESSIVE BLOCKS -->
+    <div class="panel-card">
+      <div class="station-header">
+        <div class="station-title-wrap">
+          <h2 id="stationTitle"></h2>
+          <div class="target-badge" id="targetBadge"></div>
+        </div>
+      </div>
+
+      <ul class="steps-list" id="stepsList"></ul>
+
+      <div class="reveal-toolbar">
+        <div class="reveal-tabs" id="revealTabs">
+          <button class="reveal-tab active" data-mode="mission">🎯 المهمة فقط</button>
+          <button class="reveal-tab" data-mode="hint">💡 تلميح (فراغات)</button>
+          <button class="reveal-tab" data-mode="full">🧩 كشف البلوكات</button>
+        </div>
+        <div class="zoom-controls">
+          <span>حجم البلوكات:</span>
+          <button class="zoom-btn active" data-zoom="1">عادي</button>
+          <button class="zoom-btn" data-zoom="1.2">كبير</button>
+          <button class="zoom-btn" data-zoom="1.4">ضخم</button>
+        </div>
+      </div>
+
+      <div class="blocks-stage" id="blocksStage">
+        <div id="blocksMount"></div>
+        <div class="correctors-tip" id="correctorsTip"></div>
+      </div>
+    </div>
+
+    <!-- LEFT COLUMN: LIVE PREVIEW STAGE + SCOREBOARD -->
+    <div class="panel-card">
+      <div class="stage-box">
+        <div class="stage-topbar">
+          <span class="stage-label" id="previewCaption">🖥️ معاينة النتيجة المتوقعة (محاكاة سكراتش)</span>
+          <div class="stage-controls">
+            <button class="flag-btn" id="simFlagBtn">🚩 تشغيل العلم</button>
+            <button class="stop-btn" id="simStopBtn">🛑 إيقاف</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="scratchStage" width="480" height="300"></canvas>
+        </div>
+        <div class="sim-keys-bar">
+          <div class="dpad">
+            <button class="key-btn" data-key="ArrowUp">⬆️</button>
+            <button class="key-btn" data-key="ArrowDown">⬇️</button>
+            <button class="key-btn" data-key="ArrowRight">➡️</button>
+            <button class="key-btn" data-key="ArrowLeft">⬅️</button>
+            <button class="key-btn" data-key=" ">مسافة (Space)</button>
+          </div>
+          <span class="sim-hint">تعمل أيضاً من لوحة المفاتيح</span>
+        </div>
+      </div>
+
+      <div class="scoreboard-head">
+        <h3>🏅 لوحة نقاط المجموعات</h3>
+        <span style="font-size:13px; color:var(--text-muted); font-weight:700;">نقاط للمحطة الحالية (<span id="curStScoreLabel">1</span>)</span>
+      </div>
+      <div class="groups-list" id="groupsList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROLE ROTATION MODAL ================= -->
+<div class="modal-overlay hidden" id="rotationModal">
+  <div class="modal-card rotation-box">
+    <div class="rotation-emoji">🔄</div>
+    <h2 style="margin:0 0 10px; font-size:clamp(26px,3.4vw,38px); color:#fcd34d;">انتهى وقت المحطة — بدّلوا الأدوار!</h2>
+    <p id="rotationMsg">يتقدم أحد المصححين ليصبح <strong>المبرمج على الجهاز</strong>، وينضم المبرمج السابق إلى فريق المصححين!</p>
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:20px;">
+      <button class="primary-btn" id="confirmNextStationBtn">🚀 انطلاق للمحطة التالية</button>
+      <button class="secondary-btn" id="stayStationBtn">⏸️ البقاء وإعطاء وقت إضافي</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= QUICK REFERENCE MODAL ================= -->
+<div class="modal-overlay hidden" id="refModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>📖 دليل المهارات السريع للطلاب</h2>
+      <button class="close-btn" data-close="refModal">✕</button>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>1️⃣ كيف أضاعف المقطع البرمجي؟ (مهم في المحطة 2)</h3>
+        <ol>
+          <li>اضغط <strong>بزر الفأرة الأيمن</strong> على أول كتلة في المقطع البرمجي.</li>
+          <li>اختر الأمر <strong>«مضاعفة» (Duplicate)</strong>.</li>
+          <li>اسحب المقطع المنسوخ إلى مكان فارغ، ثم عدّل المفتاح والاتجاه فقط!</li>
+        </ol>
+      </div>
+      <div class="ref-card">
+        <h3>2️⃣ الفرق بين برمجة الكائن وبرمجة المنصة (مهم في المحطة 4)</h3>
+        <p>قبل سحب أي كتلة، تأكد من الشكل المحدد في الزاوية السفلية:<br />
+        • إذا كنت محدداً <strong>الكائن</strong> (مثل الصاروخ): تظهر كتل الحركة والمظهر.<br />
+        • إذا كنت محدداً <strong>المنصة (الخلفية)</strong>: تختفي كتل الحركة وتظهر كتل <code>الخلفية التالية</code>.</p>
+      </div>
+      <div class="ref-card">
+        <h3>3️⃣ خطوات حفظ المشروع باسم المجموعة</h3>
+        <ol>
+          <li>من الشريط العلوي اضغط قائمة <strong>ملف (File)</strong>.</li>
+          <li>اختر <strong>الحفظ إلى حاسوبك (Save to your computer)</strong>.</li>
+          <li>اكتب اسم المجموعة ثم اضغط <strong>Save</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VICTORY PODIUM MODAL ================= -->
+<div class="modal-overlay hidden" id="podiumModal">
+  <div class="modal-card" style="width:min(820px,96vw); text-align:center;">
+    <div class="modal-head">
+      <h2>🏆 منصة تتويج أبطال الفضاء</h2>
+      <button class="close-btn" data-close="podiumModal">✕</button>
+    </div>
+    <p id="winnerAnnouncement" style="font-size:22px; font-weight:800; color:#7dd3fc; margin:0;"></p>
+    <div class="podium-wrap" id="podiumWrap"></div>
+    <table class="standings-table" id="standingsTable"></table>
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+      <button class="secondary-btn" data-close="podiumModal">العودة إلى لوحة التحدي</button>
+      <button class="primary-btn" id="resetAllBtn">🔄 تحدٍ جديد (تصفير النقاط)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "scratch_space_challenge_g5_v1";
+  const DEFAULT_GROUPS = [
+    { name: "فريق المريخ", color: "#ef4444" },
+    { name: "فريق زحل", color: "#f59e0b" },
+    { name: "فريق المشتري", color: "#38bdf8" },
+    { name: "فريق عطارد", color: "#22c55e" },
+    { name: "فريق نبتون", color: "#a855f7" },
+    { name: "فريق الزهرة", color: "#ec4899" }
+  ];
+
+  // Curriculum-accurate Grade 5 Stations (Arabic Scratch 3.0 UI)
+  const STATIONS = [
+    {
+      id: 1,
+      short: "1. الكائن المتحرك",
+      title: "المحطة 1: الكائن الفضائي المتحرك",
+      duration: 150,
+      targetText: "🤖 الكائن 1: كائن فضائي متعدد المظاهر (مثل Robot أو Pico أو Cat Flying)",
+      isStage: false,
+      steps: [
+        "اختر كائناً فضائياً له أكثر من مظهر من مكتبة الكائنات.",
+        "اجعله يتحرك باستمرار عند نقر العلم الأخضر بمقدار 10 خطوات.",
+        "اجعله يرتد عند الحافة مع ضبط نمط الدوران «يسار-يمين» حتى لا ينقلب.",
+        "أضف تبديل المظهر مع انتظار بسيط (0.2 ثانية) لحركة واقعية."
+      ],
+      tip: "💡 نصيحة للمصححين: تأكدوا أن جميع الكتل داخل «كرر باستمرار» وأن نمط الدوران مضبوط على «يسار-يمين»!",
+      layout: "single",
+      stacks: [
+        {
+          tag: "الكائن الفضائي",
+          tagClass: "primary",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند نقر 🚩" }] },
+            {
+              type: "c",
+              cat: "control",
+              label: [{ t: "txt", v: "كرر باستمرار" }],
+              children: [
+                { cat: "control", parts: [{ t: "txt", v: "انتظر" }, { t: "in", v: "0.2", blank: true }, { t: "txt", v: "ثانية" }] },
+                { cat: "looks", parts: [{ t: "txt", v: "المظهر التالي", blankSelf: true }] },
+                { cat: "motion", parts: [{ t: "txt", v: "تحرك" }, { t: "in", v: "10", blank: true }, { t: "txt", v: "خطوة" }] },
+                { cat: "motion", parts: [{ t: "txt", v: "ارتد إذا كنت عند الحافة" }] },
+                { cat: "motion", parts: [{ t: "txt", v: "اجعل نمط الدوران" }, { t: "drop", v: "يسار-يمين", blank: true }] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 2,
+      short: "2. قيادة الصاروخ",
+      title: "المحطة 2: قيادة الصاروخ بالأسهم + المضاعفة",
+      duration: 150,
+      targetText: "🚀 الكائن 2: الصاروخ (Rocketship)",
+      isStage: false,
+      steps: [
+        "أضف كائن الصاروخ (Rocketship) من قسم الفضاء في مكتبة الكائنات.",
+        "برمج السهم العلوي: الاتجاه نحو (0) ثم تحرك (10) خطوات.",
+        "اضغط بالزر الأيمن ← «مضاعفة» لتكرار المقطع وتعديله للأسهم الثلاثة: السفلي (180)، الأيمن (90)، والأيسر (-90)."
+      ],
+      tip: "💡 نصيحة للمصححين: انتبهوا لإشارة السالب في السهم الأيسر (-90)، وذكّروا المبرمج باستخدام «مضاعفة» لتوفير الوقت!",
+      layout: "grid-2x2",
+      stacks: [
+        {
+          tag: "الأساسي",
+          tagClass: "primary",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند ضغط مفتاح" }, { t: "drop", v: "السهم العلوي" }] },
+            { cat: "motion", parts: [{ t: "txt", v: "اتجه نحو الاتجاه" }, { t: "in", v: "0" }] },
+            { cat: "motion", parts: [{ t: "txt", v: "تحرك" }, { t: "in", v: "10" }, { t: "txt", v: "خطوة" }] }
+          ]
+        },
+        {
+          tag: "مضاعفة + تعديل",
+          tagClass: "dup",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند ضغط مفتاح" }, { t: "drop", v: "السهم السفلي" }] },
+            { cat: "motion", parts: [{ t: "txt", v: "اتجه نحو الاتجاه" }, { t: "in", v: "180", blank: true }] },
+            { cat: "motion", parts: [{ t: "txt", v: "تحرك" }, { t: "in", v: "10" }, { t: "txt", v: "خطوة" }] }
+          ]
+        },
+        {
+          tag: "مضاعفة + تعديل",
+          tagClass: "dup",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند ضغط مفتاح" }, { t: "drop", v: "السهم الأيمن" }] },
+            { cat: "motion", parts: [{ t: "txt", v: "اتجه نحو الاتجاه" }, { t: "in", v: "90", blank: true }] },
+            { cat: "motion", parts: [{ t: "txt", v: "تحرك" }, { t: "in", v: "10" }, { t: "txt", v: "خطوة" }] }
+          ]
+        },
+        {
+          tag: "مضاعفة + تعديل",
+          tagClass: "dup",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند ضغط مفتاح" }, { t: "drop", v: "السهم الأيسر" }] },
+            { cat: "motion", parts: [{ t: "txt", v: "اتجه نحو الاتجاه" }, { t: "in", v: "-90", blank: true }] },
+            { cat: "motion", parts: [{ t: "txt", v: "تحرك" }, { t: "in", v: "10" }, { t: "txt", v: "خطوة" }] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 3,
+      short: "3. مظاهر الصاروخ",
+      title: "المحطة 3: مظاهر وتأثيرات الصاروخ",
+      duration: 150,
+      targetText: "🚀 نفس الكائن: الصاروخ (Rocketship)",
+      isStage: false,
+      steps: [
+        "عند نقر العلم الأخضر: اضبط حجم الصاروخ إلى 70% واجعله يقول «هيا نكتشف الفضاء!» لمدة ثانيتين.",
+        "عند ضغط مفتاح المسافة: بدّل مظهر اللهب (المظهر التالي) وغيّر تأثير اللون بمقدار 25.",
+        "✨ (إضافي) افتح تبويب «المظاهر» وعدّل لوناً في الصاروخ إذا بقي وقت!"
+      ],
+      tip: "💡 نصيحة للمصححين: تأكدوا أنكم ما زلتم محددين كائن الصاروخ (Rocketship) قبل سحب كتل الهيئة/المظاهر!",
+      layout: "side-by-side",
+      stacks: [
+        {
+          tag: "عند البداية (الحجم والنطق)",
+          tagClass: "primary",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند نقر 🚩" }] },
+            { cat: "looks", parts: [{ t: "txt", v: "اجعل الحجم مساوياً" }, { t: "in", v: "70", blank: true }, { t: "txt", v: "%" }] },
+            { cat: "looks", parts: [{ t: "txt", v: "قل" }, { t: "textin", v: "هيا نكتشف الفضاء!" }, { t: "txt", v: "لمدة" }, { t: "in", v: "2", blank: true }, { t: "txt", v: "ثانية" }] }
+          ]
+        },
+        {
+          tag: "التفاعل بالمسافة (التنقل والتأثيرات)",
+          tagClass: "dup",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند ضغط مفتاح" }, { t: "drop", v: "المسافة" }] },
+            { cat: "looks", parts: [{ t: "txt", v: "المظهر التالي", blankSelf: true }] },
+            { cat: "looks", parts: [{ t: "txt", v: "غيّر تأثير" }, { t: "drop", v: "اللون", blank: true }, { t: "txt", v: "بمقدار" }, { t: "in", v: "25", blank: true }] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 4,
+      short: "4. الخلفيات والحفظ",
+      title: "المحطة 4: خلفيات الفضاء المتغيرة + الحفظ",
+      duration: 150,
+      targetText: "🌌 المنصة (الخلفية) — تنبيه مهم: اضغطوا على المنصة وليس على الكائن!",
+      isStage: true,
+      steps: [
+        "أضف خلفيتين أو أكثر من مكتبة الخلفيات – قسم الفضاء (مثل Stars و Nebula و Galaxy).",
+        "اضغط على «المنصة (الخلفية)» أسفل الشاشة لتنتقل إلى مساحة برمجة الخلفية.",
+        "برمج الخلفية لتتبدل باستمرار مع تأثير اللون كل ثانيتين.",
+        "💾 الحفظ النهائي: ملف ← الحفظ إلى حاسوبك، واكتبوا اسم المجموعة!"
+      ],
+      tip: "💡 نصيحة للمصححين: إذا اختفت كتل الحركة فأنتم في المكان الصحيح (المنصة)! ولا تنسوا حفظ المشروع قبل انتهاء الوقت!",
+      layout: "single",
+      stacks: [
+        {
+          tag: "برمجة المنصة (الخلفية)",
+          tagClass: "primary",
+          blocks: [
+            { type: "hat", cat: "events", parts: [{ t: "txt", v: "عند نقر 🚩" }] },
+            {
+              type: "c",
+              cat: "control",
+              label: [{ t: "txt", v: "كرر باستمرار" }],
+              children: [
+                { cat: "looks", parts: [{ t: "txt", v: "الخلفية التالية", blankSelf: true }] },
+                { cat: "looks", parts: [{ t: "txt", v: "غيّر تأثير" }, { t: "drop", v: "اللون" }, { t: "txt", v: "بمقدار" }, { t: "in", v: "25", blank: true }] },
+                { cat: "control", parts: [{ t: "txt", v: "انتظر" }, { t: "in", v: "2", blank: true }, { t: "txt", v: "ثانية" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // App state
+  let state = {
+    started: false,
+    groupCount: 4,
+    rotationEnabled: true,
+    currentStation: 0,
+    revealMode: "mission", // mission | hint | full
+    blockScale: 1,
+    muted: false,
+    totalSeconds: 600,
+    stationSeconds: 150,
+    timerRunning: false,
+    groups: DEFAULT_GROUPS.slice(0, 4).map((g, i) => ({
+      id: i,
+      name: g.name,
+      color: g.color,
+      score: 0,
+      stationsDone: [false, false, false, false]
+    }))
+  };
+
+  // DOM refs
+  const $ = (id) => document.getElementById(id);
+  const setupScreen = $("setupScreen");
+  const challengeScreen = $("challengeScreen");
+  const groupsEditGrid = $("groupsEditGrid");
+  const countPills = $("countPills");
+  const rotationToggle = $("rotationToggle");
+  const resumeChallengeBtn = $("resumeChallengeBtn");
+
+  // Audio Engine (Web Audio API, zero external assets)
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur = 0.14, type = "sine", vol = 0.14, delay = 0) {
+    if (state.muted) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  const sfx = {
+    start() {
+      playTone(440, 0.12, "triangle", 0.14, 0);
+      playTone(554, 0.12, "triangle", 0.14, 0.09);
+      playTone(659, 0.22, "triangle", 0.16, 0.18);
+    },
+    point() {
+      playTone(587, 0.1, "sine", 0.14, 0);
+      playTone(880, 0.16, "sine", 0.14, 0.08);
+    },
+    tick() {
+      playTone(740, 0.06, "square", 0.06, 0);
+    },
+    stationEnd() {
+      playTone(523, 0.18, "triangle", 0.16, 0);
+      playTone(659, 0.18, "triangle", 0.16, 0.16);
+      playTone(784, 0.28, "triangle", 0.18, 0.32);
+    },
+    victory() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        playTone(f, i === 3 ? 0.45 : 0.16, "triangle", 0.16, i * 0.14);
+      });
+    }
+  };
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.groups) && parsed.groups.length >= 3) {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // Starfield generator
+  function buildStarfield() {
+    const sf = $("starfield");
+    let html = "";
+    for (let i = 0; i < 65; i++) {
+      const x = (i * 37) % 100;
+      const y = (i * 53 + 11) % 100;
+      const size = (i % 3) + 1.5;
+      const dur = 2.6 + (i % 5) * 0.7;
+      html += `<span class="star" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;--dur:${dur}s;animation-delay:-${(i % 7) * 0.5}s"></span>`;
+    }
+    sf.innerHTML = html;
+  }
+
+  // ================= SETUP SCREEN LOGIC =================
+  function renderGroupInputs() {
+    groupsEditGrid.innerHTML = "";
+    for (let i = 0; i < state.groupCount; i++) {
+      const g = state.groups[i] || {
+        id: i,
+        name: DEFAULT_GROUPS[i].name,
+        color: DEFAULT_GROUPS[i].color,
+        score: 0,
+        stationsDone: [false, false, false, false]
+      };
+      state.groups[i] = g;
+      const card = document.createElement("div");
+      card.className = "group-input-card";
+      card.style.setProperty("--gcolor", g.color);
+      card.innerHTML = `<span class="group-swatch"></span>`;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = g.name;
+      inp.maxLength = 24;
+      inp.placeholder = `اسم المجموعة ${i + 1}`;
+      inp.addEventListener("input", () => {
+        state.groups[i].name = inp.value.trim() || DEFAULT_GROUPS[i].name;
+      });
+      card.appendChild(inp);
+      groupsEditGrid.appendChild(card);
+    }
+    state.groups.length = state.groupCount;
+  }
+
+  countPills.addEventListener("click", (e) => {
+    const btn = e.target.closest(".count-pill");
+    if (!btn) return;
+    state.groupCount = Number(btn.dataset.count);
+    countPills.querySelectorAll(".count-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    renderGroupInputs();
+  });
+
+  $("startChallengeBtn").addEventListener("click", () => {
+    state.started = true;
+    state.rotationEnabled = rotationToggle.checked;
+    state.currentStation = 0;
+    state.revealMode = "mission";
+    state.totalSeconds = 600;
+    state.stationSeconds = STATIONS[0].duration;
+    state.timerRunning = true;
+    state.groups = state.groups.slice(0, state.groupCount).map((g, idx) => ({
+      id: idx,
+      name: g.name || DEFAULT_GROUPS[idx].name,
+      color: DEFAULT_GROUPS[idx].color,
+      score: 0,
+      stationsDone: [false, false, false, false]
+    }));
+    saveState();
+    enterChallengeView();
+    sfx.start();
+    simRestart();
+  });
+
+  resumeChallengeBtn.addEventListener("click", () => {
+    const saved = loadState();
+    if (!saved) return;
+    state = saved;
+    state.timerRunning = false;
+    enterChallengeView();
+    simRestart();
+    showToast("تم استرجاع الجلسة المحفوظة");
+  });
+
+  $("backSetupBtn").addEventListener("click", () => {
+    state.timerRunning = false;
+    saveState();
+    challengeScreen.classList.add("hidden");
+    setupScreen.classList.remove("hidden");
+    renderGroupInputs();
+    updateResumeButton();
+  });
+
+  function updateResumeButton() {
+    const saved = loadState();
+    resumeChallengeBtn.classList.toggle("hidden", !(saved && saved.started));
+  }
+
+  function enterChallengeView() {
+    setupScreen.classList.add("hidden");
+    challengeScreen.classList.remove("hidden");
+    renderAllChallengeUI();
+  }
+
+  // ================= BLOCK RENDERER =================
+  function renderPart(part, isHint) {
+    if (part.t === "txt") {
+      if (isHint && part.blankSelf) {
+        return `<span class="sb-blank">؟</span>`;
+      }
+      return `<span>${part.v}</span>`;
+    }
+    if (part.t === "in") {
+      if (isHint && part.blank) {
+        return `<span class="sb-blank">؟</span>`;
+      }
+      return `<span class="sb-input">${part.v}</span>`;
+    }
+    if (part.t === "textin") {
+      return `<span class="sb-input sb-text-input">${part.v}</span>`;
+    }
+    if (part.t === "drop") {
+      if (isHint && part.blank) {
+        return `<span class="sb-blank">؟ ▾</span>`;
+      }
+      return `<span class="sb-drop">${part.v} ▾</span>`;
+    }
+    return "";
+  }
+
+  function renderBlock(blk, isHint, isLast) {
+    if (blk.type === "c") {
+      const headHtml = blk.label.map((p) => renderPart(p, isHint)).join("");
+      const childrenHtml = blk.children
+        .map((ch, idx) => renderBlock(ch, isHint, idx === blk.children.length - 1))
+        .join("");
+      return `
+        <div class="sb-c-wrap">
+          <div class="sb-block sb-${blk.cat} sb-c-head">${headHtml}</div>
+          <div class="sb-c-body">${childrenHtml}</div>
+          <div class="sb-block sb-${blk.cat} sb-c-foot ${isLast ? "sb-last" : "sb-notch"}">↺</div>
+        </div>
+      `;
+    }
+    const cls = [
+      "sb-block",
+      `sb-${blk.cat}`,
+      blk.type === "hat" ? "sb-hat" : "sb-notch",
+      isLast && blk.type !== "hat" ? "sb-last" : ""
+    ].join(" ");
+    const inner = blk.parts.map((p) => renderPart(p, isHint)).join("");
+    return `<div class="${cls}">${inner}</div>`;
+  }
+
+  function renderBlocksStage() {
+    const st = STATIONS[state.currentStation];
+    const mount = $("blocksMount");
+    $("correctorsTip").textContent = st.tip;
+
+    if (state.revealMode === "mission") {
+      mount.innerHTML = `
+        <div class="mission-only-placeholder">
+          <div class="big-icon">🛸</div>
+          <h3>شاهدوا المعاينة الحية على اليسار ثم فكروا معاً!</h3>
+          <p>ناقشوا الكتل المطلوبة قبل أن يكشف المعلم التلميح أو البلوكات الكاملة.</p>
+          <div class="quick-reveal-btns">
+            <button class="hud-btn warn" onclick="window.__setReveal('hint')">💡 كشف تلميح (فراغات)</button>
+            <button class="hud-btn green" onclick="window.__setReveal('full')">🧩 كشف البلوكات الكاملة</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const isHint = state.revealMode === "hint";
+    const layoutCls = st.layout === "grid-2x2" ? "grid-2x2" : st.layout === "side-by-side" ? "side-by-side" : "";
+    const stacksHtml = st.stacks
+      .map((stk) => {
+        const blocksHtml = stk.blocks
+          .map((b, idx) => renderBlock(b, isHint, idx === stk.blocks.length - 1))
+          .join("");
+        return `
+          <div class="stack-wrap">
+            <span class="stack-tag ${stk.tagClass}">${stk.tag}</span>
+            <div class="sb-stack">${blocksHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    mount.innerHTML = `<div class="blocks-canvas ${layoutCls}">${stacksHtml}</div>`;
+  }
+
+  window.__setReveal = (mode) => {
+    state.revealMode = mode;
+    saveState();
+    renderRevealTabs();
+    renderBlocksStage();
+  };
+
+  function renderRevealTabs() {
+    $("revealTabs").querySelectorAll(".reveal-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === state.revealMode);
+    });
+  }
+
+  $("revealTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".reveal-tab");
+    if (!btn) return;
+    state.revealMode = btn.dataset.mode;
+    saveState();
+    renderRevealTabs();
+    renderBlocksStage();
+  });
+
+  document.querySelectorAll(".zoom-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.blockScale = Number(btn.dataset.zoom);
+      document.documentElement.style.setProperty("--block-scale", String(state.blockScale));
+      document.querySelectorAll(".zoom-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  // ================= STATION STEPPER & DETAILS =================
+  function renderStationView() {
+    const st = STATIONS[state.currentStation];
+    $("stationTitle").textContent = st.title;
+    const badge = $("targetBadge");
+    badge.textContent = st.targetText;
+    badge.classList.toggle("stage-mode", st.isStage);
+
+    $("stepsList").innerHTML = st.steps
+      .map((s, i) => `<li><span class="step-num">${i + 1}</span><span>${s}</span></li>`)
+      .join("");
+
+    $("curStScoreLabel").textContent = String(state.currentStation + 1);
+
+    // Stepper
+    const stepper = $("stationStepper");
+    stepper.innerHTML = STATIONS.map((s, idx) => {
+      const cls = idx === state.currentStation ? "active" : idx < state.currentStation ? "done" : "";
+      return `<button class="step-pill ${cls}" data-st="${idx}">${s.short}</button>`;
+    }).join("");
+
+    renderRevealTabs();
+    renderBlocksStage();
+    renderScoreboard();
+    updatePreviewCaption();
+  }
+
+  $("stationStepper").addEventListener("click", (e) => {
+    const btn = e.target.closest(".step-pill");
+    if (!btn) return;
+    switchToStation(Number(btn.dataset.st), false);
+  });
+
+  function switchToStation(idx, checkRotation = false) {
+    if (idx < 0 || idx >= STATIONS.length) return;
+    state.currentStation = idx;
+    state.stationSeconds = STATIONS[idx].duration;
+    state.revealMode = "mission";
+    saveState();
+    renderStationView();
+    updateTimersUI();
+    simRestart();
+    if (checkRotation && state.rotationEnabled) {
+      openRotationModal(idx);
+    }
+  }
+
+  // ================= SCOREBOARD =================
+  function renderScoreboard() {
+    const list = $("groupsList");
+    const sortedIds = [...state.groups]
+      .sort((a, b) => b.score - a.score)
+      .map((g) => g.id);
+
+    list.innerHTML = "";
+    state.groups.forEach((g) => {
+      const rank = sortedIds.indexOf(g.id) + 1;
+      const doneCur = g.stationsDone[state.currentStation];
+      const dots = g.stationsDone
+        .map((d, i) => `<span class="s-dot ${d ? "done" : ""}" title="المحطة ${i + 1}">${i + 1}</span>`)
+        .join("");
+
+      const row = document.createElement("div");
+      row.className = "group-row";
+      row.style.setProperty("--gcolor", g.color);
+      row.innerHTML = `
+        <div class="group-row-top">
+          <div class="group-id">
+            <span class="rank-badge">#${rank}</span>
+            <span>${g.name}</span>
+            <div class="station-dots">${dots}</div>
+          </div>
+          <div class="group-score-val">${g.score} نقطة</div>
+        </div>
+        <div class="award-bar">
+          <button class="aw-btn done-toggle ${doneCur ? "active" : ""}" data-act="done" data-gid="${g.id}">✓ إنجاز (+10)</button>
+          <button class="aw-btn acc" data-act="add5" data-gid="${g.id}">🎯 دقة +5</button>
+          <button class="aw-btn fast" data-act="fast5" data-gid="${g.id}">⚡ الأسرع +5</button>
+          <button class="aw-btn coop" data-act="coop3" data-gid="${g.id}">🤝 تعاون +3</button>
+          <button class="aw-btn" data-act="plus1" data-gid="${g.id}">+1</button>
+          <button class="aw-btn" data-act="minus1" data-gid="${g.id}">-1</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  $("groupsList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".aw-btn");
+    if (!btn) return;
+    const gid = Number(btn.dataset.gid);
+    const act = btn.dataset.act;
+    const g = state.groups[gid];
+    if (!g) return;
+
+    if (act === "done") {
+      const cur = g.stationsDone[state.currentStation];
+      g.stationsDone[state.currentStation] = !cur;
+      g.score = Math.max(0, g.score + (cur ? -10 : 10));
+      if (!cur) sfx.point();
+    } else if (act === "add5" || act === "fast5") {
+      g.score += 5;
+      sfx.point();
+    } else if (act === "coop3") {
+      g.score += 3;
+      sfx.point();
+    } else if (act === "plus1") {
+      g.score += 1;
+      sfx.point();
+    } else if (act === "minus1") {
+      g.score = Math.max(0, g.score - 1);
+    }
+    saveState();
+    renderScoreboard();
+  });
+
+  // ================= TIMERS =================
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function updateTimersUI() {
+    $("totalTimeDisplay").textContent = formatTime(state.totalSeconds);
+    $("stationTimeDisplay").textContent = formatTime(state.stationSeconds);
+    $("stationTimerChip").classList.toggle("urgent", state.stationSeconds <= 15 && state.stationSeconds > 0);
+    $("totalTimerChip").classList.toggle("urgent", state.totalSeconds <= 30 && state.totalSeconds > 0);
+    $("playPauseBtn").textContent = state.timerRunning ? "⏸️ إيقاف مؤقت" : "▶️ تشغيل";
+  }
+
+  setInterval(() => {
+    if (!state.started || !state.timerRunning) return;
+
+    if (state.totalSeconds > 0) state.totalSeconds--;
+    if (state.stationSeconds > 0) state.stationSeconds--;
+
+    if (state.stationSeconds > 0 && state.stationSeconds <= 10) {
+      sfx.tick();
+    }
+
+    updateTimersUI();
+
+    if (state.stationSeconds === 0) {
+      state.timerRunning = false;
+      updateTimersUI();
+      sfx.stationEnd();
+      if (state.currentStation < STATIONS.length - 1) {
+        if (state.rotationEnabled) {
+          openRotationModal(state.currentStation + 1, true);
+        } else {
+          showToast("انتهى وقت المحطة! انتقل للمحطة التالية");
+        }
+      } else {
+        openPodiumModal();
+      }
+    }
+    saveState();
+  }, 1000);
+
+  $("playPauseBtn").addEventListener("click", () => {
+    state.timerRunning = !state.timerRunning;
+    updateTimersUI();
+    saveState();
+  });
+
+  $("add30Btn").addEventListener("click", () => {
+    state.stationSeconds += 30;
+    state.totalSeconds += 30;
+    updateTimersUI();
+    saveState();
+    showToast("تمت إضافة 30 ثانية للمحطة");
+  });
+
+  $("nextStationBtn").addEventListener("click", () => {
+    if (state.currentStation < STATIONS.length - 1) {
+      const next = state.currentStation + 1;
+      if (state.rotationEnabled) {
+        state.timerRunning = false;
+        updateTimersUI();
+        openRotationModal(next, false);
+      } else {
+        switchToStation(next, false);
+      }
+    } else {
+      openPodiumModal();
+    }
+  });
+
+  // Rotation Modal
+  let pendingNextStation = 1;
+  function openRotationModal(nextIdx, fromTimer = false) {
+    pendingNextStation = nextIdx;
+    $("rotationMsg").innerHTML = fromTimer
+      ? `انتهى وقت المحطة ${nextIdx}! يتقدم أحد المصححين ليصبح <strong>المبرمج على الجهاز</strong> للمحطة ${nextIdx + 1}، وينضم المبرمج السابق لفريق المصححين.`
+      : `قبل الانتقال إلى <strong>المحطة ${nextIdx + 1}</strong>: بدّلوا الطالب الذي يعمل على الجهاز ليشارك الجميع في البرمجة!`;
+    $("rotationModal").classList.remove("hidden");
+  }
+
+  $("confirmNextStationBtn").addEventListener("click", () => {
+    $("rotationModal").classList.add("hidden");
+    switchToStation(pendingNextStation, false);
+    state.timerRunning = true;
+    updateTimersUI();
+    sfx.start();
+  });
+
+  $("stayStationBtn").addEventListener("click", () => {
+    $("rotationModal").classList.add("hidden");
+    if (state.stationSeconds === 0) {
+      state.stationSeconds += 30;
+      state.totalSeconds += 30;
+    }
+    state.timerRunning = true;
+    updateTimersUI();
+  });
+
+  // Top HUD utilities
+  $("muteBtn").addEventListener("click", () => {
+    state.muted = !state.muted;
+    $("muteBtn").textContent = state.muted ? "🔇" : "🔊";
+    saveState();
+  });
+
+  $("fullscreenBtn").addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  $("refModalBtn").addEventListener("click", () => $("refModal").classList.remove("hidden"));
+  $("finishBtn").addEventListener("click", openPodiumModal);
+
+  document.querySelectorAll("[data-close]").forEach((b) => {
+    b.addEventListener("click", () => $(b.dataset.close).classList.add("hidden"));
+  });
+
+  // ================= PODIUM & CONFETTI =================
+  function launchConfetti() {
+    const layer = $("confettiLayer");
+    layer.innerHTML = "";
+    const cols = ["#fbbf24", "#38bdf8", "#22c55e", "#f472b6", "#a855f7", "#ffffff"];
+    for (let i = 0; i < 65; i++) {
+      const d = document.createElement("div");
+      d.className = "confetti-piece";
+      d.style.left = Math.random() * 100 + "vw";
+      d.style.width = 7 + Math.random() * 7 + "px";
+      d.style.height = 10 + Math.random() * 10 + "px";
+      d.style.background = cols[i % cols.length];
+      d.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+      d.style.animationDelay = Math.random() * 0.6 + "s";
+      layer.appendChild(d);
+    }
+    setTimeout(() => (layer.innerHTML = ""), 4600);
+  }
+
+  function openPodiumModal() {
+    state.timerRunning = false;
+    updateTimersUI();
+    const sorted = [...state.groups].sort((a, b) => b.score - a.score);
+    const winner = sorted[0];
+    $("winnerAnnouncement").textContent = `🎉 المركز الأول: ${winner.name} برصيد ${winner.score} نقطة!`;
+
+    const order = [1, 0, 2]; // silver left/right visual balance, gold center
+    const medals = ["🥇", "🥈", "🥉"];
+    const pClasses = ["podium-1", "podium-2", "podium-3"];
+    $("podiumWrap").innerHTML = order
+      .filter((idx) => sorted[idx])
+      .map((idx) => {
+        const g = sorted[idx];
+        return `
+          <div class="podium-col ${pClasses[idx]}">
+            <div class="podium-medal">${medals[idx]}</div>
+            <div class="podium-name">${g.name}</div>
+            <div class="podium-pts">${g.score} نقطة</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    $("standingsTable").innerHTML = `
+      <thead><tr><th>المركز</th><th>المجموعة</th><th>المحطات المكتملة</th><th>النقاط</th></tr></thead>
+      <tbody>
+        ${sorted
+          .map(
+            (g, i) => `<tr>
+              <td>#${i + 1}</td>
+              <td style="font-weight:800; color:${g.color}">${g.name}</td>
+              <td>${g.stationsDone.filter(Boolean).length} / 4</td>
+              <td style="font-weight:900; color:#fde68a;">${g.score}</td>
+            </tr>`
+          )
+          .join("")}
+      </tbody>
+    `;
+
+    $("podiumModal").classList.remove("hidden");
+    sfx.victory();
+    launchConfetti();
+  }
+
+  $("resetAllBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    $("podiumModal").classList.add("hidden");
+    state.started = false;
+    state.timerRunning = false;
+    challengeScreen.classList.add("hidden");
+    setupScreen.classList.remove("hidden");
+    renderGroupInputs();
+    updateResumeButton();
+  });
+
+  // ================= LIVE MINI-SCRATCH CANVAS SIMULATOR =================
+  const canvas = $("scratchStage");
+  const ctx = canvas.getContext("2d");
+
+  const sim = {
+    running: true,
+    backdropIdx: 0,
+    backdropHue: 0,
+    backdropTimer: 0,
+    robot: {
+      x: 110,
+      y: 225,
+      dir: 1, // 1 right, -1 left
+      costume: 0,
+      costumeTimer: 0
+    },
+    rocket: {
+      x: 240,
+      y: 165,
+      angleDeg: 0, // 0 up, 90 right, 180 down, -90 left
+      scale: 1,
+      flameCostume: 0,
+      hue: 0,
+      sayText: "",
+      sayTimer: 0
+    },
+    keys: {}
+  };
+
+  function updatePreviewCaption() {
+    const idx = state.currentStation;
+    const msgs = [
+      "🖥️ المعاينة الحية (المحطة 1): روبوت يتحرك ويرتد ويبدّل مظهره",
+      "🖥️ المعاينة الحية (المحطة 2): جرّبوا الأسهم الأربعة لقيادة الصاروخ!",
+      "🖥️ المعاينة الحية (المحطة 3): اضغطوا 🚩 للترحيب والحجم، و(مسافة) لتبديل المظهر واللون!",
+      "🖥️ المعاينة الحية (المحطة 4): خلفيات فضاء تتبدل كل ثانيتين مع تغيير اللون!"
+    ];
+    $("previewCaption").textContent = msgs[idx];
+  }
+
+  function simRestart() {
+    sim.running = true;
+    sim.robot.x = 110;
+    sim.robot.dir = 1;
+    sim.robot.costume = 0;
+    sim.robot.costumeTimer = 0;
+
+    sim.rocket.x = 240;
+    sim.rocket.y = 165;
+    sim.rocket.angleDeg = 0;
+    sim.rocket.scale = state.currentStation >= 2 ? 0.7 : 1.0;
+    sim.rocket.hue = 0;
+    sim.rocket.flameCostume = 0;
+    if (state.currentStation >= 2) {
+      sim.rocket.sayText = "هيا نكتشف الفضاء!";
+      sim.rocket.sayTimer = 2.0;
+    } else {
+      sim.rocket.sayText = "";
+      sim.rocket.sayTimer = 0;
+    }
+
+    sim.backdropIdx = 0;
+    sim.backdropHue = 0;
+    sim.backdropTimer = 0;
+  }
+
+  function triggerRocketMove(key) {
+    if (!sim.running || state.currentStation < 1) return;
+    const r = sim.rocket;
+    const step = 12;
+    if (key === "ArrowUp") {
+      r.angleDeg = 0;
+      r.y -= step;
+    } else if (key === "ArrowDown") {
+      r.angleDeg = 180;
+      r.y += step;
+    } else if (key === "ArrowRight") {
+      r.angleDeg = 90;
+      r.x += step;
+    } else if (key === "ArrowLeft") {
+      r.angleDeg = -90;
+      r.x -= step;
+    } else if (key === " ") {
+      if (state.currentStation >= 2) {
+        r.flameCostume = (r.flameCostume + 1) % 3;
+        r.hue = (r.hue + 25) % 360;
+      }
+    }
+    r.x = Math.max(32, Math.min(448, r.x));
+    r.y = Math.max(32, Math.min(268, r.y));
+  }
+
+  $("simFlagBtn").addEventListener("click", simRestart);
+  $("simStopBtn").addEventListener("click", () => {
+    sim.running = false;
+    sim.rocket.sayTimer = 0;
+  });
+
+  // On-screen D-Pad & Space
+  document.querySelectorAll(".key-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.key;
+      triggerRocketMove(k);
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 140);
+    });
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+    if (!state.started) return;
+    if (["ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft", " "].includes(e.key)) {
+      if (state.currentStation >= 1) {
+        e.preventDefault();
+        triggerRocketMove(e.key);
+      }
+    }
+  });
+
+  // Drawing helpers for Space Backdrops, Robot Sprite, and Rocketship Sprite
+  function drawBackdrop(stIdx) {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.save();
+    if (stIdx >= 3 && sim.backdropHue !== 0) {
+      ctx.filter = `hue-rotate(${sim.backdropHue}deg)`;
+    }
+
+    const bIdx = stIdx >= 3 ? sim.backdropIdx : 0;
+    if (bIdx === 0) {
+      // Stars backdrop
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#090d24");
+      grad.addColorStop(1, "#141e4d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    } else if (bIdx === 1) {
+      // Nebula backdrop
+      const grad = ctx.createRadialGradient(240, 140, 20, 240, 140, 280);
+      grad.addColorStop(0, "#7c3aed");
+      grad.addColorStop(0.5, "#3b0764");
+      grad.addColorStop(1, "#090d24");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Planet
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(390, 75, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(390, 75, 48, 11, -0.25, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // Galaxy backdrop
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.5, "#0e7490");
+      grad.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(160, 110, 140, 45, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp stars
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    for (let i = 0; i < 38; i++) {
+      const sx = (i * 79 + 19) % w;
+      const sy = (i * 47 + 23) % h;
+      const sr = (i % 3) * 0.7 + 0.9;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRobot() {
+    const r = sim.robot;
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    // left-right rotation style
+    ctx.scale(r.dir, 1);
+
+    // Legs (2 costumes: walking alternation)
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    if (r.costume === 0) {
+      ctx.beginPath(); ctx.moveTo(-8, 16); ctx.lineTo(-14, 30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, 16); ctx.lineTo(14, 30); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-8, 16); ctx.lineTo(-3, 30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, 16); ctx.lineTo(3, 30); ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = "#38bdf8";
+    ctx.strokeStyle = "#0284c7";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-18, -10, 36, 28, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chest light (changes with costume)
+    ctx.fillStyle = r.costume === 0 ? "#fde047" : "#4ade80";
+    ctx.beginPath();
+    ctx.arc(0, 4, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.roundRect(-16, -34, 32, 22, 7);
+    ctx.fill();
+
+    // Antenna
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -43); ctx.stroke();
+    ctx.fillStyle = r.costume === 0 ? "#ef4444" : "#38bdf8";
+    ctx.beginPath(); ctx.arc(0, -45, 4, 0, Math.PI * 2); ctx.fill();
+
+    // Visor & eye (facing right in local coords)
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(-10, -29, 23, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.arc(6, -23, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-2, -23, 3, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawRocket() {
+    const rk = sim.rocket;
+    ctx.save();
+    ctx.translate(rk.x, rk.y);
+    ctx.scale(rk.scale, rk.scale);
+
+    // Scratch direction: 0 = up, 90 = right, 180 = down, -90 = left
+    ctx.save();
+    ctx.rotate((rk.angleDeg * Math.PI) / 180);
+    if (rk.hue !== 0) {
+      ctx.filter = `hue-rotate(${rk.hue}deg)`;
+    }
+
+    // Flame costume (3 states for Station 3 Spacebar)
+    const flameLens = [18, 28, 36];
+    const flameColors = ["#f97316", "#facc15", "#38bdf8"];
+    const fl = flameLens[rk.flameCostume];
+    ctx.fillStyle = flameColors[rk.flameCostume];
+    ctx.beginPath();
+    ctx.moveTo(-10, 26);
+    ctx.lineTo(0, 26 + fl);
+    ctx.lineTo(10, 26);
+    ctx.closePath();
+    ctx.fill();
+
+    // Side fins
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.moveTo(-16, 10); ctx.lineTo(-27, 28); ctx.lineTo(-14, 24); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(16, 10); ctx.lineTo(27, 28); ctx.lineTo(14, 24); ctx.closePath(); ctx.fill();
+
+    // Rocket hull
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.quadraticCurveTo(20, -10, 16, 26);
+    ctx.lineTo(-16, 26);
+    ctx.quadraticCurveTo(-20, -10, 0, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Nose cone
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.quadraticCurveTo(11, -20, 12, -13);
+    ctx.lineTo(-12, -13);
+    ctx.quadraticCurveTo(-11, -20, 0, -34);
+    ctx.closePath();
+    ctx.fill();
+
+    // Window
+    ctx.fillStyle = "#38bdf8";
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 2, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Speech bubble (upright, unaffected by rotation)
+    if (rk.sayTimer > 0 && rk.sayText) {
+      ctx.font = "bold 15px Tahoma, Arial, sans-serif";
+      const tw = ctx.measureText(rk.sayText).width + 24;
+      const bx = Math.max(-rk.x + 10, Math.min(480 - rk.x - tw - 10, -tw / 2));
+      const by = -68;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 32, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(rk.sayText, bx + tw / 2, by + 16);
+    }
+
+    ctx.restore();
+  }
+
+  let lastFrameTs = performance.now();
+  function animateStage(now) {
+    const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+    lastFrameTs = now;
+
+    if (sim.running) {
+      // Station 1+: Robot moves horizontally, bounces on edge, swaps costume every 0.2s
+      sim.robot.x += sim.robot.dir * 115 * dt;
+      if (sim.robot.x >= 445) {
+        sim.robot.x = 445;
+        sim.robot.dir = -1;
+      } else if (sim.robot.x <= 35) {
+        sim.robot.x = 35;
+        sim.robot.dir = 1;
+      }
+      sim.robot.costumeTimer += dt;
+      if (sim.robot.costumeTimer >= 0.2) {
+        sim.robot.costumeTimer = 0;
+        sim.robot.costume = 1 - sim.robot.costume;
+      }
+
+      // Station 3+: Say bubble countdown
+      if (sim.rocket.sayTimer > 0) {
+        sim.rocket.sayTimer = Math.max(0, sim.rocket.sayTimer - dt);
+      }
+
+      // Station 4: Backdrop cycle + color effect every 2s
+      if (state.currentStation >= 3) {
+        sim.backdropTimer += dt;
+        if (sim.backdropTimer >= 2.0) {
+          sim.backdropTimer = 0;
+          sim.backdropIdx = (sim.backdropIdx + 1) % 3;
+          sim.backdropHue = (sim.backdropHue + 25) % 360;
+        }
+      }
+    }
+
+    drawBackdrop(state.currentStation);
+    drawRobot();
+    if (state.currentStation >= 1) {
+      drawRocket();
+    }
+
+    requestAnimationFrame(animateStage);
+  }
+
+  function renderAllChallengeUI() {
+    document.documentElement.style.setProperty("--block-scale", String(state.blockScale));
+    $("muteBtn").textContent = state.muted ? "🔇" : "🔊";
+    renderStationView();
+    updateTimersUI();
+  }
+
+  // Init
+  buildStarfield();
+  renderGroupInputs();
+  updateResumeButton();
+  requestAnimationFrame(animateStage);
+})();
+</script>
+</body>
+</html>
